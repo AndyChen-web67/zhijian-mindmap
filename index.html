@@ -1156,11 +1156,8 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     0 5px 12px -6px var(--c-glow),
     0 1px 0 rgba(255,255,255,.96) inset;
 }
-.node-leaf .node-inner::before{
-  content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;
-  border-radius:0 3px 3px 0;background:var(--c);opacity:.7;transition:opacity .2s;
-}
-.node-leaf.side-left .node-inner::before{left:auto;right:0;border-radius:3px 0 0 3px}
+/* 子节点卡片不显示左右两侧的竖向色条，保持干净悬浮卡片 */
+.node-leaf .node-inner::before{display:none;content:none}
 .node-leaf .node-title{font-size:13px;line-height:20px;font-weight:500;color:var(--ink)}
 .node-leaf .node-note{
   font-size:10.5px;line-height:17px;color:#86918a;font-weight:400;
