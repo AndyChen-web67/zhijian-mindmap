@@ -1468,6 +1468,63 @@ html[data-edge-flow="off"] .edge-flow{display:none}
 .toast .t-close{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;color:rgba(var(--on-dark-rgb),.45);font-size:15px;line-height:1;transition:background .2s,color .2s}
 .toast .t-close:hover{background:rgba(255,255,255,.08);color:var(--card)}
 
+/* ---------- 只读分享预览模式 ---------- */
+.share-banner{
+  position:fixed;left:50%;top:12px;z-index:96;
+  display:none;align-items:center;gap:9px;
+  max-width:calc(100vw - 24px);height:46px;padding:0 8px 0 10px;
+  border-radius:16px;background:rgba(16,22,34,.94);color:#eef4ff;
+  border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 18px 44px rgba(0,0,0,.34),0 1px 0 rgba(255,255,255,.12) inset;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  transform:translateX(-50%);
+  font-family:var(--sans);
+}
+.share-banner.show{display:flex;animation:presentIn .36s cubic-bezier(.2,.8,.25,1) both}
+.app.is-presenting .share-banner{display:none!important}
+.share-banner-mark{flex:none;display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:rgba(255,255,255,.09);color:#eaf3ff}
+.share-banner-mark svg{width:19px;height:19px}
+.share-banner-badge{flex:none;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.11);color:#c7dcff;font-size:10px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.share-banner-title{flex:0 1 auto;min-width:0;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--serif);font-size:14px;font-weight:700;letter-spacing:.01em}
+.share-banner-hint{flex:none;font-size:10.5px;color:rgba(238,244,255,.52);white-space:nowrap;padding:0 4px}
+.share-banner-actions{flex:none;display:flex;align-items:center;gap:5px;margin-left:4px}
+.share-btn{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 11px;border-radius:10px;
+  font-size:11.5px;font-weight:600;white-space:nowrap;transition:background .16s,color .16s,transform .14s,border-color .16s;
+}
+.share-btn:active{transform:scale(.97)}
+.share-btn.ghost{color:rgba(238,244,255,.78);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.share-btn.ghost:hover{background:rgba(255,255,255,.14);color:#fff}
+.share-btn.primary{color:#0a1730;background:linear-gradient(135deg,#d8e8ff,#a9c9ff);border:1px solid rgba(255,255,255,.36);box-shadow:0 5px 14px rgba(0,0,0,.24)}
+.share-btn.primary:hover{background:linear-gradient(135deg,#e8f2ff,#bcd6ff);transform:translateY(-1px)}
+.app.is-shared-readonly .capture-panel,
+.app.is-shared-readonly .inspector,
+.app.is-shared-readonly .topbar,
+.app.is-shared-readonly .mobile-scrim,
+.app.is-shared-readonly .canvas-note-tools,
+.app.is-shared-readonly .capture-reopen,
+.app.is-shared-readonly .inspector-reopen{display:none!important}
+.app.is-shared-readonly .node,
+.app.is-shared-readonly .free-note,
+.app.is-shared-readonly .toggle{pointer-events:none!important}
+.app.is-shared-readonly .canvas-hint{display:none}
+.app.is-shared-readonly .legend{pointer-events:none}
+.app.is-shared-readonly .canvas-pane{background:var(--paper)}
+.app.is-shared-readonly .canvas-topline{top:72px}
+@media (max-width:900px){
+  .app.is-shared-readonly .canvas-topline{top:64px}
+  .share-banner{gap:6px;padding:0 6px 0 8px;max-width:calc(100vw - 16px)}
+  .share-banner-hint{display:none}
+  .share-banner-title{max-width:26vw;font-size:13px}
+  .share-btn{padding:0 9px;font-size:11px}
+  .share-btn.ghost#sharePresentBtn{display:none}
+}
+@media (max-width:520px){
+  .share-banner-badge{display:none}
+  .share-banner-title{max-width:24vw}
+  .share-btn.ghost{padding:0 8px}
+}
+
 /* =========================================================
    6.5 面板收放 & 全屏演示模式
    ========================================================= */
@@ -1896,6 +1953,17 @@ html[data-edge-flow="off"] .edge-flow{display:none}
 </head>
 <body>
 <div class="app" id="app">
+  <div class="share-banner" id="shareBanner" role="region" aria-label="只读分享预览">
+    <span class="share-banner-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19V9.5C5 6.5 7.3 4.5 10.2 5.2C12.6 5.8 13.6 8 13.2 10.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 14.2C7.6 14.2 9.6 12.6 10.6 10.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.2 10.2C15.6 9.6 18.2 10.6 19.2 13C16.4 14 13.8 12.8 13.2 10.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/></svg></span>
+    <span class="share-banner-badge">只读分享</span>
+    <b class="share-banner-title" id="shareBannerTitle">思维导图</b>
+    <span class="share-banner-hint">可缩放浏览 · 不会修改原导图</span>
+    <span class="share-banner-actions">
+      <button type="button" class="share-btn ghost" id="sharePresentBtn" title="全屏演示">演示</button>
+      <button type="button" class="share-btn primary" id="shareSaveBtn" title="保存一份副本到我的导图并继续编辑">保存到我的导图</button>
+      <button type="button" class="share-btn ghost" id="shareExitBtn" title="返回我自己的导图">进入我的导图</button>
+    </span>
+  </div>
 
   <!-- ===================== 左侧：速记归档 ===================== -->
   <aside class="capture-panel" id="capturePanel" aria-label="速记归档">
@@ -2071,6 +2139,10 @@ html[data-edge-flow="off"] .edge-flow{display:none}
             <button type="button" data-export="json" role="menuitem">
               <svg viewBox="0 0 18 18"><path d="M6.4 3.2C4.8 3.2 4 4 4 5.6v1.6c0 1-.6 1.6-1.6 1.8 1 .2 1.6.8 1.6 1.8v1.6c0 1.6.8 2.4 2.4 2.4M11.6 3.2c1.6 0 2.4.8 2.4 2.4v1.6c0 1 .6 1.6 1.6 1.8-1 .2-1.6.8-1.6 1.8v1.6c0 1.6-.8 2.4-2.4 2.4"/></svg>
               导出当前导图 JSON
+            </button>
+            <button type="button" data-export="share" role="menuitem">
+              <svg viewBox="0 0 18 18"><path d="M7.4 10.6 10.6 7.4M6.3 6.4l-1.4 1.4a3 3 0 0 0 4.2 4.2l1.4-1.4M11.7 11.6l1.4-1.4a3 3 0 0 0-4.2-4.2l-1.4 1.4"/></svg>
+              复制只读分享链接（免登录阅读）
             </button>
             <button type="button" data-export="bundle" role="menuitem">
               <svg viewBox="0 0 18 18"><path d="M3 5.2 9 2.5l6 2.7-6 2.7-6-2.7Z"/><path d="M3 9.1l6 2.7 6-2.7M3 12.7l6 2.7 6-2.7"/></svg>
@@ -2260,7 +2332,9 @@ html[data-edge-flow="off"] .edge-flow{display:none}
   function applyTheme(id, opts = {}) {
     const t = UI_THEMES.find((x) => x.id === id) || UI_THEMES[0];
     document.documentElement.dataset.theme = t.id;
-    try { localStorage.setItem(THEME_STORAGE_KEY, t.id); } catch (err) {}
+    if (opts.persist !== false) {
+      try { localStorage.setItem(THEME_STORAGE_KEY, t.id); } catch (err) {}
+    }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', t.swatches[0]);
     renderThemeOptions();
@@ -2286,7 +2360,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     const mode = EDGE_FLOW_OPTIONS.some((x) => x.id === id) ? id : 'flow';
     document.documentElement.dataset.edgeFlow = mode;
     ui.edgeFlow = mode;
-    saveUiPrefs();
+    if (opts.persist !== false) saveUiPrefs();
     renderEdgeFlowOptions();
     if (!opts.silent && typeof showToast === 'function') {
       const label = mode === 'off' ? '已关闭连接线动效' : mode === 'soft' ? '连接线已切换为柔和流动' : '连接线已切换为流动光带';
@@ -2598,6 +2672,11 @@ html[data-edge-flow="off"] .edge-flow{display:none}
   const presentBtn = $('#presentBtn');
   const presentBtnMobile = $('#presentBtnMobile');
   const presentExitBtn = $('#presentExitBtn');
+  const shareBanner = $('#shareBanner');
+  const shareBannerTitle = $('#shareBannerTitle');
+  const sharePresentBtn = $('#sharePresentBtn');
+  const shareSaveBtn = $('#shareSaveBtn');
+  const shareExitBtn = $('#shareExitBtn');
   const presentTitle = $('#presentTitle');
   const presentCount = $('#presentCount');
   const presentHint = $('#presentHint');
@@ -2664,6 +2743,8 @@ html[data-edge-flow="off"] .edge-flow{display:none}
   let ui = { captureCollapsed: false, inspectorCollapsed: false, inspectorPinnedOpen: false, edgeFlow: 'flow' };
   let panelFitTimer = null;
   let presenting = false;
+  let sharedView = false;
+  let sharedSnapshot = null;
 
   // 当前导图的快照（用于撤销 / 重做 / 导出，不含导图库）
   function serializeState() {
@@ -2707,6 +2788,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
 
   // 保存整个导图库（所有导图 + 当前选中项）到本机
   function saveNow(touch = true) {
+    if (sharedView) return false;
     if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
     try {
       syncActiveRecord(touch !== false);
@@ -2721,6 +2803,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
   }
 
   function scheduleSave() {
+    if (sharedView) return;
     setSaveState('保存中…', 'saving');
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 320);
@@ -3520,7 +3603,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     const root = state.nodes[state.rootId];
     if (presentTitle) presentTitle.textContent = (root && root.text) || '未命名导图';
     if (presentCount && branchMeta) presentCount.textContent = branchMeta.textContent;
-    if (presentHint) presentHint.textContent = maps.length > 1 ? '↑ ↓ 切换导图' : '';
+    if (presentHint) presentHint.textContent = (!sharedView && maps.length > 1) ? '↑ ↓ 切换导图' : '';
   }
   function enterPresentation() {
     if (presenting) return;
@@ -3616,7 +3699,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     const presentingNow = isPresentation();
     const mobile = window.innerWidth <= 720;
     const padL = presentingNow ? Math.min(72, w * 0.06) : Math.min(42, w * 0.045), padR = padL;
-    const padT = presentingNow ? (mobile ? 84 : 108) : (mobile ? 52 : 64);
+    const padT = presentingNow ? (mobile ? 84 : 108) : (sharedView ? (mobile ? 98 : 118) : (mobile ? 52 : 64));
     const padB = presentingNow ? (mobile ? 76 : 84) : (mobile ? 44 : 56);
     const availW = Math.max(120, safe.w - padL - padR);
     const availH = Math.max(100, safe.h - padT - padB);
@@ -3933,7 +4016,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
   }
 
   function stepPresentMap(delta) {
-    if (!presenting || maps.length < 2) return;
+    if (sharedView || !presenting || maps.length < 2) return;
     const idx = maps.findIndex((m) => m.id === activeMapId);
     if (idx < 0) return;
     const next = maps[(idx + delta + maps.length) % maps.length];
@@ -6584,6 +6667,187 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     downloadFile(`${sanitizeFilename(root ? root.text : '思维导图')}.md`, buildMarkdown(), 'text/markdown;charset=utf-8');
     showToast('Markdown 大纲已导出', { tone: 'success' });
   }
+  /* ---------- 只读分享链接：压缩数据编码在 URL hash 中，无需服务器 ---------- */
+  function bytesToBase64Url(bytes) {
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+  function base64UrlToBytes(str) {
+    const clean = String(str || '').replace(/[-_]/g, (c) => (c === '-' ? '+' : '/'));
+    const padded = clean + '='.repeat((4 - (clean.length % 4)) % 4);
+    const bin = atob(padded);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function encodeSharePayload(payload) {
+    const json = JSON.stringify(payload);
+    if (typeof CompressionStream === 'function' && typeof Response === 'function' && typeof Blob === 'function') {
+      try {
+        const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'));
+        const buf = await new Response(stream).arrayBuffer();
+        return '1.' + bytesToBase64Url(new Uint8Array(buf));
+      } catch (err) {}
+    }
+    return '0.' + bytesToBase64Url(new TextEncoder().encode(json));
+  }
+  async function decodeSharePayload(raw) {
+    const dot = String(raw || '').indexOf('.');
+    if (dot <= 0) throw new Error('bad payload');
+    const flag = raw.slice(0, dot);
+    const bytes = base64UrlToBytes(raw.slice(dot + 1));
+    let json;
+    if (flag === '1') {
+      if (typeof DecompressionStream !== 'function') throw new Error('unsupported');
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      json = await new Response(stream).text();
+    } else if (flag === '0') {
+      json = new TextDecoder().decode(bytes);
+    } else {
+      throw new Error('bad flag');
+    }
+    return JSON.parse(json);
+  }
+  async function buildShareLink() {
+    if (sharedView) return '';
+    const snap = JSON.parse(serializeState());
+    const payload = {
+      k: 'zhijian-share',
+      v: 1,
+      createdAt: Date.now(),
+      theme: getThemeId(),
+      edgeFlow: getEdgeFlowId(),
+      map: { rootId: snap.rootId, nodes: snap.nodes, notes: snap.notes || [] }
+    };
+    const encoded = await encodeSharePayload(payload);
+    // 本地离线文件分享时，使用永久在线地址作为宿主，确保好友能直接打开
+    const base = location.protocol === 'file:'
+      ? 'https://andychen-web67.github.io/zhijian-mindmap/'
+      : location.href.split('#')[0];
+    return base + '#share=' + encoded;
+  }
+  async function copyTextToClipboard(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (err) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+  async function copyShareLink() {
+    try {
+      saveNow();
+      const link = await buildShareLink();
+      if (!link) return;
+      if (link.length > 60000) {
+        showToast('导图备注中含较大图片，分享链接过长（约 ' + Math.round(link.length / 1024) + ' KB）。请移除图片备注后再分享，或改用「导出 JSON」发送文件。', { tone: 'error', duration: 5200 });
+        return;
+      }
+      const ok = await copyTextToClipboard(link);
+      if (!ok) {
+        try { window.prompt('当前浏览器无法自动复制，请手动复制以下只读分享链接：', link); } catch (err) {}
+        showToast('已生成只读分享链接，请手动复制', { tone: 'info' });
+        return;
+      }
+      const kb = Math.ceil(link.length / 1024);
+      showToast(kb > 8 ? `已复制只读分享链接（约 ${kb} KB），建议用飞书发送并确认链接完整` : '已复制只读分享链接，发送给飞书 / 豆包好友即可打开阅读', { tone: 'success' });
+    } catch (err) {
+      showToast('生成分享链接失败，请重试', { tone: 'error' });
+    }
+  }
+  function exitSharedView() {
+    if (!sharedView) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+    location.reload();
+  }
+  function saveSharedToLibrary() {
+    if (!sharedView || !sharedSnapshot) return;
+    const rec = makeMapRecord({ rootId: state.rootId, nodes: state.nodes, logs: [], notes: state.notes || [] });
+    maps.push(rec);
+    activeMapId = rec.id;
+    sharedView = false;
+    sharedSnapshot = null;
+    app.classList.remove('is-shared-readonly');
+    document.body.classList.remove('is-shared-readonly-body');
+    if (shareBanner) shareBanner.classList.remove('show');
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+    state.selectedId = null;
+    state.selectedIds = [];
+    state.editingId = null;
+    state.history = [];
+    state.future = [];
+    saveNow(false);
+    updatePresentInfo();
+    renderAll();
+    fitView(true);
+    showToast('已保存到「我的导图」，现在可以继续编辑了', { tone: 'success' });
+  }
+  async function loadSharedFromLocation() {
+    const hash = String(location.hash || '');
+    if (!hash.startsWith('#share=')) return false;
+    try {
+      const payload = await decodeSharePayload(hash.slice(7));
+      if (!payload || payload.k !== 'zhijian-share' || !payload.map) throw new Error('invalid share');
+      const norm = normalizeImported(payload.map);
+      if (!norm) throw new Error('invalid map');
+      if (presenting) exitPresentation({ silent: true });
+      sharedSnapshot = { rootId: norm.rootId, nodes: norm.nodes, notes: norm.notes || [] };
+      sharedView = true;
+      state.rootId = norm.rootId;
+      state.nodes = norm.nodes;
+      state.logs = [];
+      state.notes = norm.notes || [];
+      state.selectedId = null;
+      state.selectedIds = [];
+      state.editingId = null;
+      state.history = [];
+      state.future = [];
+      pendingNoteLink = null;
+      if (typeof payload.theme === 'string' && UI_THEMES.some((t) => t.id === payload.theme)) applyTheme(payload.theme, { silent: true, persist: false });
+      if (typeof payload.edgeFlow === 'string') applyEdgeFlow(payload.edgeFlow, { silent: true, persist: false });
+      closeMapMenu(); closeThemeMenu(); closeExportMenu(); closeSearch(false);
+      app.classList.add('is-shared-readonly');
+      document.body.classList.add('is-shared-readonly-body');
+      const root = state.nodes[state.rootId];
+      if (shareBanner) {
+        shareBannerTitle.textContent = (root && root.text) || '思维导图';
+        shareBanner.classList.add('show');
+      }
+      updatePresentInfo();
+      startIntroWindow();
+      renderAll();
+      fitView(false);
+      requestAnimationFrame(() => { if (sharedView) { renderAll(); fitView(false); } });
+      return true;
+    } catch (err) {
+      sharedSnapshot = null;
+      sharedView = false;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      showToast('分享链接无效或已损坏，已为你打开本地导图', { tone: 'error' });
+      return false;
+    }
+  }
+
   function exportJSON() {
     const root = state.nodes[state.rootId];
     const data = JSON.parse(serializeState());
@@ -7002,6 +7266,9 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     presentBtn.addEventListener('click', enterPresentation);
     presentBtnMobile.addEventListener('click', enterPresentation);
     presentExitBtn.addEventListener('click', () => exitPresentation());
+    if (sharePresentBtn) sharePresentBtn.addEventListener('click', enterPresentation);
+    if (shareSaveBtn) shareSaveBtn.addEventListener('click', saveSharedToLibrary);
+    if (shareExitBtn) shareExitBtn.addEventListener('click', exitSharedView);
     const onFullscreenChange = () => {
       if (!presenting) return;
       const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
@@ -7041,6 +7308,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
       closeExportMenu();
       if (act === 'md') exportMarkdown();
       else if (act === 'json') exportJSON();
+      else if (act === 'share') copyShareLink();
       else if (act === 'bundle') exportAllJSON();
       else if (act === 'import') importFile.click();
       else if (act === 'reset') resetToSample();
@@ -7067,6 +7335,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     // 顶部分支标签：单击定位并展开详情；在 650ms 内再次点击同一标签（即双击）直接修改分支名
     let lastLegendClick = { id: null, time: 0 };
     legendEl.addEventListener('click', (e) => {
+      if (sharedView) return;
       const chip = e.target.closest ? e.target.closest('[data-legend-id]') : null;
       if (!chip) return;
       const id = chip.dataset.legendId;
@@ -7083,6 +7352,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     });
     // 双击顶部分支标签的兜底（部分浏览器在节点被重建后仍会把 dblclick 派发给标签）
     legendEl.addEventListener('dblclick', (e) => {
+      if (sharedView) return;
       const chip = e.target.closest ? e.target.closest('[data-legend-id]') : null;
       if (!chip) return;
       e.preventDefault();
@@ -7131,6 +7401,14 @@ html[data-edge-flow="off"] .edge-flow{display:none}
         if (e.key === '-') { e.preventDefault(); zoomBy(1 / 1.14); return; }
         if (e.key === '0') { e.preventDefault(); fitView(true); return; }
         e.preventDefault();
+        return;
+      }
+      if (sharedView) {
+        if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomBy(1.14); return; }
+        if (e.key === '-') { e.preventDefault(); zoomBy(1 / 1.14); return; }
+        if (e.key === '0') { e.preventDefault(); fitView(true); return; }
+        if (mod && key === 'a') { e.preventDefault(); return; }
+        if (e.key === 'Tab' || e.key === 'Enter' || e.key === 'Delete' || e.key === 'Backspace' || e.key === 'F2') { e.preventDefault(); return; }
         return;
       }
       if (pendingNoteLink) {
@@ -7272,10 +7550,18 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     archiveItem,
     applyTheme,
     getTheme: getThemeId,
-    snapshot: serializeState
+    snapshot: serializeState,
+    getShareLink: buildShareLink,
+    loadSharedFromLocation,
+    isSharedView: () => sharedView,
+    saveSharedToLibrary
   };
 
   init();
+  loadSharedFromLocation();
+  window.addEventListener('hashchange', () => {
+    if (String(location.hash || '').startsWith('#share=')) loadSharedFromLocation();
+  });
 
 })();
 </script>
