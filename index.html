@@ -1079,11 +1079,22 @@ html[data-edge-flow="off"] .edge-flow{display:none}
 }
 
 .node-branch .node-inner{
-  padding:12px 12px 12px 13px;text-align:left;
-  border-radius:15px;
-  background:linear-gradient(135deg,var(--c-soft) 0%,var(--card) 118%);
-  border:1px solid var(--c-border);
-  box-shadow:0 7px 18px rgba(var(--shadow-rgb),.06),0 1px 0 rgba(255,255,255,.72) inset;
+  padding:12px 13px 12px 14px;text-align:left;
+  border-radius:16px;
+  background:
+    linear-gradient(145deg,color-mix(in srgb,var(--c-soft) 78%,#fff) 0%,var(--c-soft) 42%,var(--card) 126%);
+  border:1px solid color-mix(in srgb,var(--c) 18%,var(--c-border));
+  box-shadow:
+    0 12px 24px -10px rgba(var(--shadow-rgb),.28),
+    0 3px 8px rgba(var(--shadow-rgb),.07),
+    0 1px 0 rgba(255,255,255,.92) inset,
+    0 -1px 0 rgba(var(--shadow-rgb),.04) inset;
+}
+.node-branch:hover .node-inner{
+  box-shadow:
+    0 18px 32px -12px rgba(var(--shadow-rgb),.36),
+    0 7px 14px -6px var(--c-glow),
+    0 1px 0 rgba(255,255,255,.96) inset;
 }
 .node-branch .node-title{
   display:flex;align-items:flex-start;gap:6px;
@@ -1115,9 +1126,19 @@ html[data-edge-flow="off"] .edge-flow{display:none}
 
 .node-leaf .node-inner{
   padding:11px 12px 11px 14px;text-align:left;
-  border-radius:12px;background:var(--card);
-  border:1px solid rgba(var(--shadow-rgb),.09);
-  box-shadow:0 3px 10px rgba(var(--ink-rgb),.045),0 1px 0 rgba(255,255,255,.86) inset;
+  border-radius:13px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--card) 88%,#fff) 0%,var(--card) 68%);
+  border:1px solid rgba(var(--shadow-rgb),.08);
+  box-shadow:
+    0 9px 20px -8px rgba(var(--shadow-rgb),.24),
+    0 2px 6px rgba(var(--shadow-rgb),.06),
+    0 1px 0 rgba(255,255,255,.94) inset;
+}
+.node-leaf:hover .node-inner{
+  box-shadow:
+    0 15px 28px -10px rgba(var(--shadow-rgb),.32),
+    0 5px 12px -6px var(--c-glow),
+    0 1px 0 rgba(255,255,255,.96) inset;
 }
 .node-leaf .node-inner::before{
   content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;
@@ -1140,6 +1161,29 @@ html[data-edge-flow="off"] .edge-flow{display:none}
 .node-branch.align-right .node-note{margin-left:0}
 .node-root.align-center .root-kicker{align-self:center}
 .node-root.align-right .root-kicker{align-self:flex-end}
+
+/* 自定义背景节点：按背景明暗自动切换文字/说明/清除按钮颜色，切换主题仍清晰可读 */
+.node.has-custom-bg .node-inner{
+  border-color:var(--bg-border);
+  box-shadow:
+    0 14px 28px -12px rgba(0,0,0,.38),
+    0 4px 10px -4px rgba(0,0,0,.16),
+    0 1px 0 rgba(255,255,255,.3) inset;
+}
+.node.has-custom-bg:not(.is-selected):hover .node-inner{
+  box-shadow:
+    0 20px 36px -14px rgba(0,0,0,.44),
+    0 8px 16px -6px rgba(0,0,0,.2),
+    0 1px 0 rgba(255,255,255,.34) inset;
+}
+.node.has-custom-bg .node-title,
+.node.has-custom-bg .node-title > span,
+.node.has-custom-bg .root-title,
+.node.has-custom-bg .root-title > span{color:var(--bg-ink)!important}
+.node.has-custom-bg .node-note{color:var(--bg-note)!important}
+.node.has-custom-bg .node-note-clear{background:var(--bg-clear-bg);border-color:var(--bg-clear-border);color:var(--bg-ink)}
+.node.has-custom-bg .branch-dot{box-shadow:0 0 0 2.5px color-mix(in srgb,var(--c) 26%,transparent),0 0 0 4px color-mix(in srgb,var(--bg-ink) 16%,transparent)}
+.node.has-custom-bg .inline-editor{background:var(--bg)!important;color:var(--bg-ink)!important}
 
 .node.is-selected .node-inner{
   box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--c),0 14px 30px var(--c-glow);
@@ -1576,6 +1620,11 @@ html[data-edge-flow="off"] .edge-flow{display:none}
 .edge-flow-note{padding:7px 5px 1px;font-size:9.5px;line-height:1.55;color:var(--muted)}
 
 /* ---------- 暗色主题组件适配（星穹科技 / 曜石黑金） ---------- */
+:root[data-theme="cosmos"] .node-branch:hover .node-inner,
+:root[data-theme="noir"] .node-branch:hover .node-inner{box-shadow:0 20px 34px -12px rgba(0,0,0,.62),0 8px 16px -6px color-mix(in srgb,var(--c) 34%,transparent),0 1px 0 rgba(255,255,255,.12) inset}
+:root[data-theme="cosmos"] .node-leaf:hover .node-inner,
+:root[data-theme="noir"] .node-leaf:hover .node-inner{box-shadow:0 16px 30px -10px rgba(0,0,0,.58),0 6px 14px -6px color-mix(in srgb,var(--c) 30%,transparent),0 1px 0 rgba(255,255,255,.1) inset}
+
 :root[data-theme="cosmos"] .brand-mark,
 :root[data-theme="noir"] .brand-mark{background:rgba(255,255,255,.09);color:var(--on-dark);box-shadow:0 8px 20px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.14) inset}
 :root[data-theme="cosmos"] .icon-btn,
@@ -3169,6 +3218,19 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     const b = bid ? state.nodes[bid] : null;
     return b && b.side === 'left' ? 'left' : 'right';
   }
+  function bgContrastVars(hex) {
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
+    if (!m) return null;
+    const lin = [1, 2, 3].map((i) => {
+      let v = parseInt(m[i], 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    const L = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+    if (L > 0.42) {
+      return { ink: '#17202e', note: 'rgba(23,32,46,.68)', clearBg: 'rgba(255,255,255,.62)', clearBorder: 'rgba(20,30,45,.18)', border: 'rgba(20,30,45,.14)' };
+    }
+    return { ink: '#f6f9ff', note: 'rgba(240,246,255,.74)', clearBg: 'rgba(255,255,255,.12)', clearBorder: 'rgba(255,255,255,.22)', border: 'rgba(255,255,255,.2)' };
+  }
   function getPaletteForNode(id) {
     if (!id || id === state.rootId) return PALETTE.coral;
     return PALETTE[getBranchColor(id)] || PALETTE.teal;
@@ -3701,8 +3763,10 @@ html[data-edge-flow="off"] .edge-flow{display:none}
         toggle = `<button type="button" class="toggle ${n.collapsed ? 'is-collapsed' : ''}" data-toggle="${esc(id)}" title="${n.collapsed ? '展开子节点' : '收起子节点'}" aria-label="${n.collapsed ? '展开子节点' : '收起子节点'}" aria-expanded="${n.collapsed ? 'false' : 'true'}">${n.collapsed ? (count > 99 ? '99+' : count) : '−'}</button>`;
       }
       const style = `left:${p.x.toFixed(2)}px;top:${p.y.toFixed(2)}px;width:${p.w}px;height:${p.h}px;--c:${pal.c};--c-soft:${pal.soft};--c-ink:${pal.ink};--c-border:${pal.border};--c-glow:${pal.glow};--delay:${delay}ms;`;
-      const bg = !isRoot && n.style && typeof n.style.bg === 'string' && /^#[0-9a-f]{6}$/.test(n.style.bg) ? n.style.bg : '';
-      const innerStyle = bg ? ` style="background:${bg}"` : '';
+      const bg = !isRoot && n.style && typeof n.style.bg === 'string' && /^#[0-9a-f]{6}$/i.test(n.style.bg) ? n.style.bg : '';
+      const cc = bg ? bgContrastVars(bg) : null;
+      if (cc) cls.push('has-custom-bg');
+      const innerStyle = cc ? ` style="background:${bg};--bg:${bg};--bg-ink:${cc.ink};--bg-note:${cc.note};--bg-clear-bg:${cc.clearBg};--bg-clear-border:${cc.clearBorder};--bg-border:${cc.border}"` : '';
       parts.push(`<div class="${cls.join(' ')}" data-id="${esc(id)}" tabindex="0" role="treeitem" title="双击直接修改" aria-selected="${selectedSet.has(id) ? 'true' : 'false'}" aria-label="${esc(n.text || '节点')}${n.note ? '，' + esc(n.note) : ''}" style="${style}"><div class="node-inner"${innerStyle}>${nodeInnerHTML(n, type, p)}</div>${toggle}</div>`);
       order++;
       if (!n.collapsed) kids.forEach(walk);
