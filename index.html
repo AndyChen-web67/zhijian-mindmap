@@ -135,6 +135,73 @@
   --surface-2:#f8f2ec; --surface-3:#fdf9f5;
   --topbar-bg:rgba(253,249,245,.88); --theme-color:#3a2318;
 }
+/* —— 新增主题：星穹科技（暗色） —— */
+:root[data-theme="cosmos"]{
+  --ink:#eaf1ff; --ink-rgb:234,241,255; --ink-2:#b9c7e2; --muted:#8796b5;
+  --paper:#080d1a; --paper-deep:#0d1528; --card:#121a30;
+  --brand:#5b8cff; --brand-rgb:91,140,255; --brand-deep:#a4c1ff; --brand-bright:#82a8ff; --brand-soft:rgba(91,140,255,.16);
+  --accent:#22d3ee; --accent-rgb:34,211,238; --accent-light:#7de8ff; --accent-light-rgb:125,232,255;
+  --navy:#060a15; --navy-deep:#03060d; --navy-rgb:4,8,18;
+  --navy-2:#111a35; --navy-3:#0b1226; --navy-4:#070c1b;
+  --navy-a:#15234c; --navy-b:#0c1532; --navy-c:#060b1b;
+  --root-a:#1e357a; --root-b:#101d45; --root-c:#070e24;
+  --shadow-rgb:0,0,0;
+  --on-dark:#eef5ff; --on-dark-rgb:238,245,255;
+  --canvas-a:#0b1122; --canvas-b:#070b16;
+  --canvas-glow-1:rgba(34,211,238,.14); --canvas-glow-2:rgba(110,92,255,.16); --canvas-glow-3:rgba(61,120,255,.10);
+  --canvas-dot:rgba(150,180,255,.18);
+  --panel-glow:rgba(34,211,238,.36); --panel-glow-2:rgba(110,92,255,.18);
+  --rail-stroke:rgba(120,200,255,.36); --rail-dot:rgba(34,211,238,.72);
+  --surface-2:#101829; --surface-3:#0c1324;
+  --topbar-bg:rgba(8,13,27,.88);
+  --danger:#ff857a; --danger-bg:#3a1718;
+  --theme-color:#060a15;
+  color-scheme:dark;
+}
+/* —— 新增主题：曜石黑金（暗色高定） —— */
+:root[data-theme="noir"]{
+  --ink:#f2efe8; --ink-rgb:242,239,232; --ink-2:#c9c2b5; --muted:#918a7e;
+  --paper:#0c0c0e; --paper-deep:#151517; --card:#18181b;
+  --brand:#c8a35a; --brand-rgb:200,163,90; --brand-deep:#e8c98a; --brand-bright:#ddb970; --brand-soft:rgba(200,163,90,.15);
+  --accent:#4cc4aa; --accent-rgb:76,196,170; --accent-light:#8fe3d0; --accent-light-rgb:143,227,208;
+  --navy:#09090b; --navy-deep:#050506; --navy-rgb:5,5,7;
+  --navy-2:#1a1814; --navy-3:#11100d; --navy-4:#090806;
+  --navy-a:#272117; --navy-b:#17130d; --navy-c:#0a0805;
+  --root-a:#3a3021; --root-b:#211b12; --root-c:#0c0a06;
+  --shadow-rgb:0,0,0;
+  --on-dark:#f5f1e8; --on-dark-rgb:245,241,232;
+  --canvas-a:#0d0d0f; --canvas-b:#080809;
+  --canvas-glow-1:rgba(200,163,90,.12); --canvas-glow-2:rgba(76,196,170,.07); --canvas-glow-3:rgba(255,235,190,.05);
+  --canvas-dot:rgba(230,210,170,.14);
+  --panel-glow:rgba(200,163,90,.30); --panel-glow-2:rgba(76,196,170,.10);
+  --rail-stroke:rgba(235,205,150,.30); --rail-dot:rgba(200,163,90,.72);
+  --surface-2:#131315; --surface-3:#101012;
+  --topbar-bg:rgba(11,11,13,.9);
+  --danger:#ff857a; --danger-bg:#3a1718;
+  --theme-color:#09090b;
+  color-scheme:dark;
+}
+/* —— 新增主题：瓷白香槟（精致浅色） —— */
+:root[data-theme="porcelain"]{
+  --ink:#2b2621; --ink-rgb:43,38,33; --ink-2:#5e564d; --muted:#8d857b;
+  --paper:#f7f4ee; --paper-deep:#ede6db; --card:#fffdf9;
+  --brand:#8b6a46; --brand-rgb:139,106,70; --brand-deep:#6f5234; --brand-bright:#a98662; --brand-soft:#f4ece1;
+  --accent:#6f91b6; --accent-rgb:111,145,182; --accent-light:#9db9d6; --accent-light-rgb:157,185,214;
+  --navy:#2d2822; --navy-deep:#1e1a16; --navy-rgb:28,23,18;
+  --navy-2:#3b342c; --navy-3:#2b251f; --navy-4:#1c1713;
+  --navy-a:#443b31; --navy-b:#2c2620; --navy-c:#1a1612;
+  --root-a:#554838; --root-b:#342c23; --root-c:#1e1813;
+  --shadow-rgb:60,46,30;
+  --on-dark:#f8f4ec; --on-dark-rgb:248,244,236;
+  --canvas-a:#fbf8f3; --canvas-b:#f3ecdf;
+  --canvas-glow-1:rgba(139,106,70,.10); --canvas-glow-2:rgba(111,145,182,.10); --canvas-glow-3:rgba(210,180,140,.10);
+  --canvas-dot:rgba(68,54,38,.14);
+  --panel-glow:rgba(139,106,70,.26); --panel-glow-2:rgba(111,145,182,.14);
+  --rail-stroke:rgba(238,214,180,.34); --rail-dot:rgba(190,155,110,.65);
+  --surface-2:#f7f2ea; --surface-3:#fcf9f4;
+  --topbar-bg:rgba(252,249,244,.9);
+  --theme-color:#2d2822;
+}
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{
@@ -750,11 +817,11 @@ body.is-node-dragging,body.is-node-dragging *{cursor:grabbing !important;user-se
 .edge.is-active{filter:drop-shadow(0 2px 4px rgba(22,33,49,.12))}
 .edge.intro-edge{stroke-dasharray:1200;stroke-dashoffset:1200;animation:drawEdge .85s cubic-bezier(.3,.7,.3,1) forwards;animation-delay:var(--edelay,0ms)}
 .edge.is-new-edge{stroke-dasharray:1200;stroke-dashoffset:1200;animation:drawEdge .65s ease forwards}
-.edge-flow{fill:none;stroke-linecap:round;stroke-dasharray:8 92;stroke-dashoffset:0;opacity:0;pointer-events:none;animation:edgeFlow var(--flow-duration,7s) linear infinite;animation-delay:var(--flow-delay,0s)}
-.edge-flow-halo{stroke-dasharray:6 94;animation-name:edgeFlowHalo;animation-duration:calc(var(--flow-duration,7s) * 1.28)}
-@keyframes edgeFlow{0%{stroke-dashoffset:100;opacity:0}10%{opacity:.68}82%{opacity:.58}100%{stroke-dashoffset:0;opacity:0}}
-@keyframes edgeFlowHalo{0%{stroke-dashoffset:100;opacity:0}14%{opacity:.17}78%{opacity:.11}100%{stroke-dashoffset:0;opacity:0}}
-@keyframes edgeFlowSoft{0%{stroke-dashoffset:100;opacity:0}12%{opacity:.42}82%{opacity:.36}100%{stroke-dashoffset:0;opacity:0}}
+.edge-flow{fill:none;stroke-linecap:round;stroke-dasharray:16 84;stroke-dashoffset:0;opacity:0;pointer-events:none;animation:edgeFlow var(--flow-duration,7s) linear infinite;animation-delay:var(--flow-delay,0s)}
+.edge-flow-halo{stroke-dasharray:12 88;animation-name:edgeFlowHalo;animation-duration:calc(var(--flow-duration,7s) * 1.16)}
+@keyframes edgeFlow{0%{stroke-dashoffset:100;opacity:0}8%{opacity:.96}86%{opacity:.86}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes edgeFlowHalo{0%{stroke-dashoffset:100;opacity:0}12%{opacity:.32}82%{opacity:.22}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes edgeFlowSoft{0%{stroke-dashoffset:100;opacity:0}10%{opacity:.55}84%{opacity:.46}100%{stroke-dashoffset:0;opacity:0}}
 html[data-edge-flow="soft"] .edge-flow-halo{display:none}
 html[data-edge-flow="soft"] .edge-flow{animation-name:edgeFlowSoft;animation-duration:calc(var(--flow-duration,7s) * 1.35)}
 html[data-edge-flow="off"] .edge-flow{display:none}
@@ -1508,6 +1575,123 @@ html[data-edge-flow="off"] .edge-flow{display:none}
 .edge-flow-option.is-active{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-deep);box-shadow:0 0 0 1px var(--brand) inset}
 .edge-flow-note{padding:7px 5px 1px;font-size:9.5px;line-height:1.55;color:var(--muted)}
 
+/* ---------- 暗色主题组件适配（星穹科技 / 曜石黑金） ---------- */
+:root[data-theme="cosmos"] .brand-mark,
+:root[data-theme="noir"] .brand-mark{background:rgba(255,255,255,.09);color:var(--on-dark);box-shadow:0 8px 20px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.14) inset}
+:root[data-theme="cosmos"] .icon-btn,
+:root[data-theme="noir"] .icon-btn,
+:root[data-theme="cosmos"] .zoom-controls button,
+:root[data-theme="noir"] .zoom-controls button{color:var(--ink-2)}
+:root[data-theme="cosmos"] .search-box,
+:root[data-theme="noir"] .search-box,
+:root[data-theme="cosmos"] .map-switch,
+:root[data-theme="noir"] .map-switch,
+:root[data-theme="cosmos"] .map-meta,
+:root[data-theme="noir"] .map-meta,
+:root[data-theme="cosmos"] .legend-chip,
+:root[data-theme="noir"] .legend-chip,
+:root[data-theme="cosmos"] .add-note-btn,
+:root[data-theme="noir"] .add-note-btn,
+:root[data-theme="cosmos"] .zoom-controls,
+:root[data-theme="noir"] .zoom-controls{background:rgba(255,255,255,.065);border-color:rgba(var(--ink-rgb),.13);color:var(--ink-2);box-shadow:0 8px 22px rgba(0,0,0,.26)}
+:root[data-theme="cosmos"] .search-box.active,
+:root[data-theme="noir"] .search-box.active{background:var(--card);border-color:rgba(var(--brand-rgb),.5)}
+:root[data-theme="cosmos"] .map-switch:hover,
+:root[data-theme="noir"] .map-switch:hover,
+:root[data-theme="cosmos"] .legend-chip:hover,
+:root[data-theme="noir"] .legend-chip:hover,
+:root[data-theme="cosmos"] .legend-chip.is-active,
+:root[data-theme="noir"] .legend-chip.is-active,
+:root[data-theme="cosmos"] .add-note-btn:hover,
+:root[data-theme="noir"] .add-note-btn:hover{background:rgba(255,255,255,.12);color:var(--ink);border-color:rgba(var(--ink-rgb),.2)}
+:root[data-theme="cosmos"] .map-meta .sep,
+:root[data-theme="noir"] .map-meta .sep,
+:root[data-theme="cosmos"] .canvas-hint,
+:root[data-theme="noir"] .canvas-hint{color:var(--muted)}
+:root[data-theme="cosmos"] .canvas-hint kbd,
+:root[data-theme="noir"] .canvas-hint kbd{color:var(--ink-2);background:rgba(255,255,255,.075);border-color:rgba(var(--ink-rgb),.13)}
+:root[data-theme="cosmos"] .toast,
+:root[data-theme="noir"] .toast{background:rgba(22,25,34,.96);color:var(--on-dark);border-color:rgba(var(--ink-rgb),.14)}
+
+:root[data-theme="cosmos"] .insp-empty > p,
+:root[data-theme="noir"] .insp-empty > p,
+:root[data-theme="cosmos"] .insp-tip small,
+:root[data-theme="noir"] .insp-tip small,
+:root[data-theme="cosmos"] .insp-field > span,
+:root[data-theme="noir"] .insp-field > span,
+:root[data-theme="cosmos"] .insp-field > span small,
+:root[data-theme="noir"] .insp-field > span small,
+:root[data-theme="cosmos"] .insp-type,
+:root[data-theme="noir"] .insp-type,
+:root[data-theme="cosmos"] .fmt-head > span,
+:root[data-theme="noir"] .fmt-head > span,
+:root[data-theme="cosmos"] .fmt-label,
+:root[data-theme="noir"] .fmt-label,
+:root[data-theme="cosmos"] .fmt-tip,
+:root[data-theme="noir"] .fmt-tip,
+:root[data-theme="cosmos"] .title-sel-hint,
+:root[data-theme="noir"] .title-sel-hint,
+:root[data-theme="cosmos"] .overview-head span,
+:root[data-theme="noir"] .overview-head span,
+:root[data-theme="cosmos"] .overview-head small,
+:root[data-theme="noir"] .overview-head small{color:var(--muted)}
+:root[data-theme="cosmos"] .insp-tip,
+:root[data-theme="noir"] .insp-tip,
+:root[data-theme="cosmos"] .fmt-card,
+:root[data-theme="noir"] .fmt-card,
+:root[data-theme="cosmos"] .bg-preview,
+:root[data-theme="noir"] .bg-preview{background:rgba(255,255,255,.04);border-color:rgba(var(--ink-rgb),.09)}
+:root[data-theme="cosmos"] .fmt-card.bg-card,
+:root[data-theme="noir"] .fmt-card.bg-card{background:linear-gradient(180deg,rgba(var(--brand-rgb),.14),rgba(255,255,255,.035));border-color:rgba(var(--brand-rgb),.28);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+:root[data-theme="cosmos"] .fmt-card.bg-card .fmt-head > span,
+:root[data-theme="noir"] .fmt-card.bg-card .fmt-head > span{color:var(--brand-bright)}
+:root[data-theme="cosmos"] .insp-tip kbd,
+:root[data-theme="noir"] .insp-tip kbd{background:rgba(255,255,255,.07);color:var(--brand-bright);border-color:rgba(var(--ink-rgb),.1)}
+:root[data-theme="cosmos"] .insp-field.note-field textarea,
+:root[data-theme="noir"] .insp-field.note-field textarea{color:var(--ink-2)}
+:root[data-theme="cosmos"] .seg-control,
+:root[data-theme="noir"] .seg-control{background:rgba(0,0,0,.28)}
+:root[data-theme="cosmos"] .seg-control button,
+:root[data-theme="noir"] .seg-control button{color:var(--muted)}
+:root[data-theme="cosmos"] .seg-control button.active,
+:root[data-theme="noir"] .seg-control button.active{background:rgba(255,255,255,.1);color:var(--brand-bright);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+:root[data-theme="cosmos"] .batch-summary,
+:root[data-theme="noir"] .batch-summary{background:rgba(var(--brand-rgb),.13);border-color:rgba(var(--brand-rgb),.26);color:var(--brand-bright)}
+:root[data-theme="cosmos"] .node-branch .node-inner,
+:root[data-theme="noir"] .node-branch .node-inner{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 24%,var(--card)),var(--card) 118%);
+  border-color:color-mix(in srgb,var(--c) 48%,transparent);
+  box-shadow:0 7px 20px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.08) inset;
+}
+:root[data-theme="cosmos"] .node-branch .node-title,
+:root[data-theme="noir"] .node-branch .node-title{color:var(--ink)}
+:root[data-theme="cosmos"] .node-branch .branch-dot,
+:root[data-theme="noir"] .node-branch .branch-dot{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent),0 0 10px color-mix(in srgb,var(--c) 55%,transparent)}
+:root[data-theme="cosmos"] .node-branch .inline-editor,
+:root[data-theme="noir"] .node-branch .inline-editor{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 24%,var(--card)),var(--card) 118%);color:var(--ink)}
+:root[data-theme="cosmos"] .node-leaf .node-inner,
+:root[data-theme="noir"] .node-leaf .node-inner{border-color:rgba(var(--ink-rgb),.11);box-shadow:0 4px 12px rgba(0,0,0,.24),0 1px 0 rgba(255,255,255,.05) inset}
+:root[data-theme="cosmos"] .node-leaf .node-note,
+:root[data-theme="noir"] .node-leaf .node-note,
+:root[data-theme="cosmos"] .node-branch .node-note,
+:root[data-theme="noir"] .node-branch .node-note{color:var(--muted)}
+:root[data-theme="cosmos"] .node-note-clear,
+:root[data-theme="noir"] .node-note-clear{background:rgba(255,255,255,.08);color:var(--muted);border-color:rgba(var(--ink-rgb),.14)}
+:root[data-theme="cosmos"] .node-note-clear:hover,
+:root[data-theme="noir"] .node-note-clear:hover{background:rgba(255,255,255,.16);color:var(--danger)}
+:root[data-theme="cosmos"] .map-badge,
+:root[data-theme="noir"] .map-badge{background:color-mix(in srgb,var(--c) 24%,var(--card));color:var(--ink);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+:root[data-theme="cosmos"] .theme-menu,
+:root[data-theme="noir"] .theme-menu,
+:root[data-theme="cosmos"] .map-menu,
+:root[data-theme="noir"] .map-menu,
+:root[data-theme="cosmos"] .export-dropdown,
+:root[data-theme="noir"] .export-dropdown,
+:root[data-theme="cosmos"] .confirm-card,
+:root[data-theme="noir"] .confirm-card{box-shadow:0 26px 64px rgba(0,0,0,.55)}
+:root[data-theme="cosmos"] .empty-map,
+:root[data-theme="noir"] .empty-map{background:rgba(16,22,38,.55)}
+
 /* =========================================================
    8. 响应式
    ========================================================= */
@@ -1984,7 +2168,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
   };
   const COLOR_ORDER = ['teal', 'coral', 'amber', 'indigo', 'plum', 'cyan'];
 
-  /* ---- 界面主题（6 套商务配色，选择结果本地持久化） ---- */
+  /* ---- 界面主题（9 套配色，选择结果本地持久化） ---- */
   const THEME_STORAGE_KEY = 'zhijian_theme_v1';
   const UI_THEMES = [
     { id: 'mckinsey', name: '麦肯锡蓝', desc: '深海军蓝 · 商务亮蓝', swatches: ['#051c2c', '#2251ff', '#00a9f4'] },
@@ -1992,7 +2176,10 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     { id: 'forest', name: '松林墨绿', desc: '墨松绿 · 暖金点缀', swatches: ['#0f2e28', '#167a63', '#c9a24b'] },
     { id: 'violet', name: '紫曜咨询', desc: '深紫罗兰 · 暖金', swatches: ['#2b1748', '#6d3fd1', '#e0a458'] },
     { id: 'graphite', name: '石墨鎏金', desc: '炭黑极简 · 鎏金', swatches: ['#1f2328', '#2f3742', '#b8862a'] },
-    { id: 'terracotta', name: '暖砂铜棕', desc: '深棕 · 琥珀陶土', swatches: ['#3a2318', '#a8542f', '#d8a24a'] }
+    { id: 'terracotta', name: '暖砂铜棕', desc: '深棕 · 琥珀陶土', swatches: ['#3a2318', '#a8542f', '#d8a24a'] },
+    { id: 'cosmos', name: '星穹科技', desc: '深空曜黑 · 电光青紫', swatches: ['#060a15', '#5b8cff', '#22d3ee'] },
+    { id: 'porcelain', name: '瓷白香槟', desc: '珍珠瓷白 · 雾蓝香槟', swatches: ['#2d2822', '#8b6a46', '#6f91b6'] },
+    { id: 'noir', name: '曜石黑金', desc: '黑曜石 · 香槟金翡翠', swatches: ['#09090b', '#c8a35a', '#4cc4aa'] }
   ];
   function getThemeId() {
     const cur = document.documentElement.dataset.theme || 'mckinsey';
@@ -3447,12 +3634,12 @@ html[data-edge-flow="off"] .edge-flow{display:none}
           if (isNew) cls.push('is-new-edge');
           else if (playIntro) cls.push('intro-edge');
           const delay = Math.min(600, 60 + (cp.depth - 1) * 95 + order * 18);
-          const flowDur = (depthOne ? 8.4 : 7.3) + ((order * 0.37) % 1.6);
-          const flowDelay = -((order * 0.9 + (cp.depth - 1) * 0.55) % 8);
+          const flowDur = (depthOne ? 5.6 : 4.9) + ((order * 0.29) % 1.2);
+          const flowDelay = -((order * 0.7 + (cp.depth - 1) * 0.45) % 6);
           parts.push(`<g class="edge-group" stroke="${pal.c}">
             <path class="${cls.join(' ')}" d="${d}" stroke="${pal.c}" stroke-width="${depthOne ? 2.6 : 2}" opacity="${depthOne ? 0.78 : 0.52}" style="--edelay:${delay}ms"/>
-            <path class="edge-flow edge-flow-halo" d="${d}" pathLength="100" stroke-width="${depthOne ? 7.2 : 6.4}" style="--flow-duration:${flowDur.toFixed(2)}s;--flow-delay:${(flowDelay - 1.1).toFixed(2)}s"/>
-            <path class="edge-flow edge-flow-core" d="${d}" pathLength="100" stroke-width="${depthOne ? 2.4 : 2.1}" style="--flow-duration:${flowDur.toFixed(2)}s;--flow-delay:${flowDelay.toFixed(2)}s"/>
+            <path class="edge-flow edge-flow-halo" d="${d}" pathLength="100" stroke-width="${depthOne ? 11 : 9}" style="--flow-duration:${flowDur.toFixed(2)}s;--flow-delay:${(flowDelay - 0.7).toFixed(2)}s"/>
+            <path class="edge-flow edge-flow-core" d="${d}" pathLength="100" stroke-width="${depthOne ? 3.6 : 3.0}" style="--flow-duration:${flowDur.toFixed(2)}s;--flow-delay:${flowDelay.toFixed(2)}s"/>
           </g>`);
           order++;
         }
