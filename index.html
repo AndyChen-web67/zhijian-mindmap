@@ -750,6 +750,16 @@ body.is-node-dragging,body.is-node-dragging *{cursor:grabbing !important;user-se
 .edge.is-active{filter:drop-shadow(0 2px 4px rgba(22,33,49,.12))}
 .edge.intro-edge{stroke-dasharray:1200;stroke-dashoffset:1200;animation:drawEdge .85s cubic-bezier(.3,.7,.3,1) forwards;animation-delay:var(--edelay,0ms)}
 .edge.is-new-edge{stroke-dasharray:1200;stroke-dashoffset:1200;animation:drawEdge .65s ease forwards}
+.edge-flow{fill:none;stroke-linecap:round;stroke-dasharray:8 92;stroke-dashoffset:0;opacity:0;pointer-events:none;animation:edgeFlow var(--flow-duration,7s) linear infinite;animation-delay:var(--flow-delay,0s)}
+.edge-flow-halo{stroke-dasharray:6 94;animation-name:edgeFlowHalo;animation-duration:calc(var(--flow-duration,7s) * 1.28)}
+@keyframes edgeFlow{0%{stroke-dashoffset:100;opacity:0}10%{opacity:.68}82%{opacity:.58}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes edgeFlowHalo{0%{stroke-dashoffset:100;opacity:0}14%{opacity:.17}78%{opacity:.11}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes edgeFlowSoft{0%{stroke-dashoffset:100;opacity:0}12%{opacity:.42}82%{opacity:.36}100%{stroke-dashoffset:0;opacity:0}}
+html[data-edge-flow="soft"] .edge-flow-halo{display:none}
+html[data-edge-flow="soft"] .edge-flow{animation-name:edgeFlowSoft;animation-duration:calc(var(--flow-duration,7s) * 1.35)}
+html[data-edge-flow="off"] .edge-flow{display:none}
+@media (prefers-reduced-motion:reduce){.edge-flow{display:none!important}}
+@media print{.edge-flow{display:none!important}}
 .nodes{position:absolute;left:0;top:0}
 
 .canvas-topline{
@@ -1469,6 +1479,7 @@ body.is-node-dragging,body.is-node-dragging *{cursor:grabbing !important;user-se
   box-shadow:0 26px 64px rgba(var(--shadow-rgb),.24),0 2px 0 rgba(255,255,255,.7) inset;
   opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-7px) scale(.98);
   transform-origin:top right;transition:opacity .18s,transform .2s cubic-bezier(.2,.8,.25,1),visibility .18s;
+  max-height:calc(100vh - 84px);overflow-y:auto;
 }
 .theme-wrap.open .theme-menu{opacity:1;visibility:visible;pointer-events:auto;transform:none}
 .theme-menu-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:1px 5px 10px}
@@ -1489,6 +1500,13 @@ body.is-node-dragging,body.is-node-dragging *{cursor:grabbing !important;user-se
 .theme-name svg{display:none;width:12px;height:12px;flex:none;color:var(--brand)}
 .theme-option.is-active .theme-name svg{display:block}
 .theme-desc{font-size:9.5px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-section{border-top:1px solid rgba(var(--ink-rgb),.08);margin-top:11px;padding-top:10px}
+.theme-section .theme-menu-head{padding-bottom:8px}
+.edge-flow-options{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:0 3px}
+.edge-flow-option{height:30px;border-radius:10px;border:1px solid rgba(var(--ink-rgb),.09);background:var(--surface-2);color:var(--muted);font-size:11px;font-weight:600;transition:background .16s,border-color .16s,color .16s,box-shadow .16s}
+.edge-flow-option:hover{background:var(--card);color:var(--ink);border-color:rgba(var(--ink-rgb),.18)}
+.edge-flow-option.is-active{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-deep);box-shadow:0 0 0 1px var(--brand) inset}
+.edge-flow-note{padding:7px 5px 1px;font-size:9.5px;line-height:1.55;color:var(--muted)}
 
 /* =========================================================
    8. 响应式
@@ -1781,6 +1799,11 @@ body.is-node-dragging,body.is-node-dragging *{cursor:grabbing !important;user-se
           <div class="theme-menu" id="themeMenu" role="menu" aria-label="界面主题">
             <div class="theme-menu-head"><b>界面主题</b><span>点击即刻切换</span></div>
             <div class="theme-grid" id="themeGrid"></div>
+            <div class="theme-section">
+              <div class="theme-menu-head"><b>连接线动效</b><span>水流光带</span></div>
+              <div class="edge-flow-options" id="edgeFlowOptions" role="group" aria-label="连接线动效"></div>
+              <div class="edge-flow-note">柔和光带沿连接线缓慢流动，不影响文字阅读和节点操作；可随时关闭。</div>
+            </div>
           </div>
         </div>
         <button type="button" class="icon-btn present-btn-top" id="presentBtn" title="全屏演示" aria-label="全屏演示">
@@ -1992,10 +2015,38 @@ body.is-node-dragging,body.is-node-dragging *{cursor:grabbing !important;user-se
     if (!opts.silent && typeof showToast === 'function') showToast(`已切换到「${t.name}」主题`, { tone: 'success' });
     return t;
   }
+  const EDGE_FLOW_OPTIONS = [
+    { id: 'off', name: '关闭' },
+    { id: 'soft', name: '柔和' },
+    { id: 'flow', name: '流动' }
+  ];
+  function getEdgeFlowId() {
+    const cur = document.documentElement.dataset.edgeFlow || 'flow';
+    return EDGE_FLOW_OPTIONS.some((x) => x.id === cur) ? cur : 'flow';
+  }
+  function renderEdgeFlowOptions() {
+    const cur = getEdgeFlowId();
+    const box = $('#edgeFlowOptions');
+    if (!box) return;
+    box.innerHTML = EDGE_FLOW_OPTIONS.map((x) => `<button type="button" class="edge-flow-option ${x.id === cur ? 'is-active' : ''}" data-edge-flow-id="${x.id}" aria-pressed="${x.id === cur ? 'true' : 'false'}">${x.name}</button>`).join('');
+  }
+  function applyEdgeFlow(id, opts = {}) {
+    const mode = EDGE_FLOW_OPTIONS.some((x) => x.id === id) ? id : 'flow';
+    document.documentElement.dataset.edgeFlow = mode;
+    ui.edgeFlow = mode;
+    saveUiPrefs();
+    renderEdgeFlowOptions();
+    if (!opts.silent && typeof showToast === 'function') {
+      const label = mode === 'off' ? '已关闭连接线动效' : mode === 'soft' ? '连接线已切换为柔和流动' : '连接线已切换为流动光带';
+      showToast(label, { tone: 'success' });
+    }
+    return mode;
+  }
   function openThemeMenu() {
     closeMapMenu();
     closeExportMenu();
     renderThemeOptions();
+    renderEdgeFlowOptions();
     themeWrap.classList.add('open');
     themeMenu.classList.add('open');
     themeBtn.setAttribute('aria-expanded', 'true');
@@ -2357,7 +2408,7 @@ body.is-node-dragging,body.is-node-dragging *{cursor:grabbing !important;user-se
 
   // 界面偏好（左右面板收放）与演示模式
   const UI_PREFS_KEY = 'zhijian_ui_prefs_v1';
-  let ui = { captureCollapsed: false, inspectorCollapsed: false, inspectorPinnedOpen: false };
+  let ui = { captureCollapsed: false, inspectorCollapsed: false, inspectorPinnedOpen: false, edgeFlow: 'flow' };
   let panelFitTimer = null;
   let presenting = false;
 
@@ -3044,12 +3095,13 @@ body.is-node-dragging,body.is-node-dragging *{cursor:grabbing !important;user-se
       if (raw && typeof raw === 'object') {
         ui.captureCollapsed = !!raw.captureCollapsed;
         ui.inspectorCollapsed = !!raw.inspectorCollapsed;
+        if (['off', 'soft', 'flow'].includes(raw.edgeFlow)) ui.edgeFlow = raw.edgeFlow;
       }
     } catch (err) {}
     ui.inspectorPinnedOpen = false;
   }
   function saveUiPrefs() {
-    try { localStorage.setItem(UI_PREFS_KEY, JSON.stringify({ captureCollapsed: !!ui.captureCollapsed, inspectorCollapsed: !!ui.inspectorCollapsed })); } catch (err) {}
+    try { localStorage.setItem(UI_PREFS_KEY, JSON.stringify({ captureCollapsed: !!ui.captureCollapsed, inspectorCollapsed: !!ui.inspectorCollapsed, edgeFlow: ui.edgeFlow || 'flow' })); } catch (err) {}
   }
   function isPresentation() { return presenting; }
   // ---- 多选与全选 ----
@@ -3395,7 +3447,13 @@ body.is-node-dragging,body.is-node-dragging *{cursor:grabbing !important;user-se
           if (isNew) cls.push('is-new-edge');
           else if (playIntro) cls.push('intro-edge');
           const delay = Math.min(600, 60 + (cp.depth - 1) * 95 + order * 18);
-          parts.push(`<path class="${cls.join(' ')}" d="${d}" stroke="${pal.c}" stroke-width="${depthOne ? 2.6 : 2}" opacity="${depthOne ? 0.78 : 0.52}" style="--edelay:${delay}ms"/>`);
+          const flowDur = (depthOne ? 8.4 : 7.3) + ((order * 0.37) % 1.6);
+          const flowDelay = -((order * 0.9 + (cp.depth - 1) * 0.55) % 8);
+          parts.push(`<g class="edge-group" stroke="${pal.c}">
+            <path class="${cls.join(' ')}" d="${d}" stroke="${pal.c}" stroke-width="${depthOne ? 2.6 : 2}" opacity="${depthOne ? 0.78 : 0.52}" style="--edelay:${delay}ms"/>
+            <path class="edge-flow edge-flow-halo" d="${d}" pathLength="100" stroke-width="${depthOne ? 7.2 : 6.4}" style="--flow-duration:${flowDur.toFixed(2)}s;--flow-delay:${(flowDelay - 1.1).toFixed(2)}s"/>
+            <path class="edge-flow edge-flow-core" d="${d}" pathLength="100" stroke-width="${depthOne ? 2.4 : 2.1}" style="--flow-duration:${flowDur.toFixed(2)}s;--flow-delay:${flowDelay.toFixed(2)}s"/>
+          </g>`);
           order++;
         }
         for (const cid of p.children) walk(cid);
@@ -6448,6 +6506,15 @@ body.is-node-dragging,body.is-node-dragging *{cursor:grabbing !important;user-se
       applyTheme(btn.dataset.themeId);
       closeThemeMenu();
     });
+    const edgeFlowBox = $('#edgeFlowOptions');
+    if (edgeFlowBox) {
+      edgeFlowBox.addEventListener('click', (e) => {
+        const btn = e.target.closest ? e.target.closest('[data-edge-flow-id]') : null;
+        if (!btn) return;
+        e.stopPropagation();
+        applyEdgeFlow(btn.dataset.edgeFlowId);
+      });
+    }
     // 我的导图：打开/关闭菜单、新建、选择、重命名、删除
     mapSwitchBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -6766,6 +6833,7 @@ body.is-node-dragging,body.is-node-dragging *{cursor:grabbing !important;user-se
      ========================================================= */
   function init() {
     loadUiPrefs();
+    applyEdgeFlow(ui.edgeFlow || 'flow', { silent: true });
     applyTheme(getThemeId(), { silent: true });
     bindEvents();
     const lib = loadLibrary();
