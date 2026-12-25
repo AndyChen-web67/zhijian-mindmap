@@ -715,9 +715,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .map-list::-webkit-scrollbar{width:6px}
 .map-list::-webkit-scrollbar-thumb{background:rgba(var(--ink-rgb),.16);border-radius:99px}
 .map-item{
-  position:relative;display:flex;align-items:center;gap:4px;padding:4px 4px 4px 0;
-  border-radius:15px;border:1px solid transparent;transition:background .16s,border-color .16s;
+  position:relative;display:flex;align-items:center;gap:2px;padding:4px 4px 4px 0;
+  border-radius:15px;border:1px solid transparent;transition:background .16s,border-color .16s,opacity .16s;
+  cursor:grab;user-select:none;
 }
+.map-item:active{cursor:grabbing}
+.map-item.is-dragging{opacity:.42;background:var(--surface-2);border-color:rgba(var(--brand-rgb),.28);border-style:dashed}
+.map-item.is-drop-before::before,.map-item.is-drop-after::before{
+  content:"";position:absolute;left:24px;right:8px;height:2px;border-radius:99px;background:var(--brand);
+  box-shadow:0 0 10px rgba(var(--brand-rgb),.55);z-index:2;pointer-events:none;
+}
+.map-item.is-drop-before::before{top:-4px}
+.map-item.is-drop-after::before{bottom:-4px}
+.map-drag-handle{
+  flex:none;display:grid;place-items:center;width:15px;height:30px;
+  color:var(--muted);opacity:.38;cursor:grab;transition:opacity .16s,color .16s;
+}
+.map-item:hover .map-drag-handle{opacity:.92;color:var(--brand)}
+.map-item.is-dragging .map-drag-handle{cursor:grabbing}
+.map-drag-handle svg{width:10px;height:16px;fill:currentColor;stroke:none;pointer-events:none}
 .map-item:hover{background:var(--surface-2)}
 .map-item.is-active{background:linear-gradient(135deg,var(--surface-3) 0%,var(--surface-3) 100%);border-color:rgba(var(--brand-rgb),.2)}
 .map-pick{
@@ -1505,6 +1521,8 @@ html[data-edge-flow="off"] .edge-flow{display:none}
   font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.02em;color:var(--on-dark);
 }
 .present-count{flex:none;font-size:10.5px;color:rgba(var(--on-dark-rgb),.58);letter-spacing:.02em}
+.present-hint{flex:none;font-size:10.5px;color:rgba(var(--on-dark-rgb),.44);letter-spacing:.02em;padding:0 4px;white-space:nowrap}
+.present-hint:empty{display:none}
 .present-exit{
   flex:none;display:inline-flex;align-items:center;gap:6px;
   height:36px;padding:0 12px 0 10px;border-radius:999px;
@@ -1857,7 +1875,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
   .present-brand{gap:5px}
   .present-mark{width:29px;height:29px;border-radius:9px}
   .present-mark svg{width:17px;height:17px}
-  .present-label,.present-count,.present-sep{display:none}
+  .present-label,.present-count,.present-sep,.present-hint{display:none}
   .present-title{flex:1;max-width:none;font-size:14px}
   .present-exit{height:33px;padding:0 10px 0 9px;font-size:11.5px}
   .present-exit kbd{display:none}
@@ -2158,6 +2176,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     <span class="present-sep" aria-hidden="true"></span>
     <b class="present-title" id="presentTitle">2026 年度增长计划</b>
     <span class="present-count" id="presentCount"></span>
+    <span class="present-hint" id="presentHint"></span>
     <button type="button" class="present-exit" id="presentExitBtn" title="退出演示模式 (Esc)" aria-label="退出演示模式">
       <svg viewBox="0 0 16 16"><path d="M6 2.5H2.5V6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>
       <span>退出演示</span><kbd>Esc</kbd>
@@ -2584,6 +2603,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
   const presentExitBtn = $('#presentExitBtn');
   const presentTitle = $('#presentTitle');
   const presentCount = $('#presentCount');
+  const presentHint = $('#presentHint');
   const themeWrap = $('#themeWrap');
   const themeBtn = $('#themeBtn');
   const themeMenu = $('#themeMenu');
@@ -3385,7 +3405,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     renderMap();
     renderInspector();
     fitView(true);
-    showToast(`已全选 ${ids.length} 个节点，可在右侧批量调整字体、字号与颜色`, { tone: 'info' });
+    showToast(`已全选 ${ids.length} 个节点，可在右侧批量调整背景色、字体、字号与颜色`, { tone: 'info' });
   }
   function toggleNodeSelection(id) {
     if (!state.nodes[id]) return;
@@ -3503,6 +3523,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     const root = state.nodes[state.rootId];
     if (presentTitle) presentTitle.textContent = (root && root.text) || '未命名导图';
     if (presentCount && branchMeta) presentCount.textContent = branchMeta.textContent;
+    if (presentHint) presentHint.textContent = maps.length > 1 ? '↑ ↓ 切换导图' : '';
   }
   function enterPresentation() {
     if (presenting) return;
@@ -3537,7 +3558,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
       fitView(false);
       setTimeout(() => { if (presenting) fitView(true); }, 160);
     });
-    showToast('已进入演示模式 · 按 Esc 或点击「退出演示」返回', { tone: 'info' });
+    showToast(maps.length > 1 ? '已进入演示模式 · ↑/↓ 切换导图 · Esc 退出' : '已进入演示模式 · 按 Esc 或点击「退出演示」返回', { tone: 'info' });
   }
   function exitPresentation(opts = {}) {
     if (!presenting) return;
@@ -3859,7 +3880,8 @@ html[data-edge-flow="off"] .edge-flow{display:none}
       const initial = Array.from(s.title.trim() || '图')[0] || '图';
       const meta = `${s.branches} 个分支 · ${s.nodes} 个节点 · ${fmtRelative(rec.updatedAt)}更新`;
       const canDelete = maps.length > 1;
-      return `<div class="map-item ${active ? 'is-active' : ''}" data-map-id="${esc(rec.id)}">
+      return `<div class="map-item ${active ? 'is-active' : ''}" data-map-id="${esc(rec.id)}" draggable="true">
+        <span class="map-drag-handle" title="按住拖动排序" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="3" cy="2.6" r="1.25"/><circle cx="7" cy="2.6" r="1.25"/><circle cx="3" cy="6.6" r="1.25"/><circle cx="7" cy="6.6" r="1.25"/><circle cx="3" cy="10.6" r="1.25"/><circle cx="7" cy="10.6" r="1.25"/><circle cx="3" cy="14.2" r="1.25"/><circle cx="7" cy="14.2" r="1.25"/></svg></span>
         <button type="button" class="map-pick" data-map-action="select" ${active ? 'aria-current="true"' : ''} title="切换到「${esc(s.title)}」">
           <span class="map-badge" style="--c:${pal.c};--c-soft:${pal.soft};--c-ink:${pal.ink};--c-border:${pal.border}">${esc(initial)}</span>
           <span class="map-info">
@@ -3909,7 +3931,16 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     startIntroWindow();
     renderAll();
     fitView(false);
+    updatePresentInfo();
     showToast(`已切换到「${summarizeMap(rec).title}」`, { tone: 'info' });
+  }
+
+  function stepPresentMap(delta) {
+    if (!presenting || maps.length < 2) return;
+    const idx = maps.findIndex((m) => m.id === activeMapId);
+    if (idx < 0) return;
+    const next = maps[(idx + delta + maps.length) % maps.length];
+    if (next && next.id !== activeMapId) switchMap(next.id);
   }
 
   function renameMap(id, newName) {
@@ -4196,6 +4227,40 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     } catch (err) {}
   }
 
+  function batchBgStyleHTML(ids) {
+    const nodes = ids.map((id) => state.nodes[id]).filter((n) => n && n.id !== state.rootId);
+    if (!nodes.length) return '';
+    const bgs = nodes.map((n) => (n.style && n.style.bg) || '');
+    const allSame = bgs.every((b) => b === bgs[0]);
+    const mixed = !allSame;
+    const curBg = mixed ? '' : bgs[0];
+    const anyBg = bgs.some(Boolean);
+    const presetHexes = NODE_BG_PRESETS.map((p) => p.hex);
+    const isCustomBg = !!curBg && !presetHexes.includes(curBg);
+    const preset = NODE_BG_PRESETS.find((p) => p.hex === curBg);
+    const bgName = mixed ? '多种背景' : (!curBg ? '跟随主题默认' : (preset ? preset.name : '自定义颜色'));
+    const bgPickerValue = curBg || '#eaf2ff';
+    const preview = mixed ? 'linear-gradient(90deg,#eaf2ff,#fdecef,#eaf6ee)' : (curBg || 'transparent');
+    return `<div class="fmt-card batch-card bg-card" data-style-card="bg">
+      <div class="fmt-head">
+        <span><i class="bg-card-dot"></i>批量背景色</span>
+        <button type="button" class="fmt-reset" data-action="reset-bg-style" ${anyBg ? '' : 'disabled'}>恢复默认</button>
+      </div>
+      <div class="bg-preview"><span>当前背景</span><b data-bg-name>${esc(bgName)}</b><i class="bg-preview-chip" style="--preview:${preview}"></i></div>
+      <div class="fmt-row">
+        <span class="fmt-label">背景</span>
+        <div class="fmt-colors bg-colors">
+          <button type="button" class="fmt-swatch is-default bg-default ${!mixed && !curBg ? 'active' : ''}" data-action="bg-color" data-color="" title="跟随主题默认背景（无填充）" aria-label="默认背景" aria-pressed="${!mixed && !curBg ? 'true' : 'false'}"></button>
+          ${NODE_BG_PRESETS.map((p) => `<button type="button" class="fmt-swatch ${!mixed && curBg === p.hex ? 'active' : ''}" data-action="bg-color" data-color="${p.hex}" title="背景：${p.name}" aria-label="${p.name}" style="--c:${p.hex}" aria-pressed="${!mixed && curBg === p.hex ? 'true' : 'false'}"></button>`).join('')}
+          <label class="fmt-custom ${!mixed && isCustomBg ? 'active' : ''}" style="--c:${(!mixed && curBg) || '#94a3b8'}" title="自定义背景颜色" aria-label="自定义背景颜色">
+            <input type="color" data-field="bg-color" value="${bgPickerValue}" aria-label="批量自定义节点背景颜色">
+          </label>
+        </div>
+      </div>
+      <div class="fmt-tip">统一修改所选节点的卡片底色（中心主题保持主题样式），文字颜色会按背景明暗自动适配，未选中的节点保持不变。</div>
+    </div>`;
+  }
+
   function batchTextStyleHTML(ids) {
     const nodes = ids.map((id) => state.nodes[id]).filter(Boolean);
     const fonts = nodes.map((n) => (n.style && n.style.font) || 'default');
@@ -4261,7 +4326,8 @@ html[data-edge-flow="off"] .edge-flow{display:none}
       <div class="insp-type">
         <span class="dot" style="--c:var(--brand)"></span><span>已选 ${ids.length} 个节点</span><span class="type-sep">·</span><span class="type-hint">多选批量编辑</span>
       </div>
-      <div class="batch-summary">当前选中的 <b>${ids.length}</b> 个节点将统一调整字体、字号与颜色，未选中的节点保持不变。<br>按住 <b>Ctrl / ⌘</b> 再点击节点可增减选择。</div>
+      <div class="batch-summary">当前选中的 <b>${ids.length}</b> 个节点将统一调整背景色、字体、字号与文字颜色，未选中的节点保持不变。<br>按住 <b>Ctrl / ⌘</b> 再点击节点可增减选择。</div>
+      ${batchBgStyleHTML(ids)}
       ${batchTextStyleHTML(ids)}
       <div class="insp-actions">
         <button type="button" class="insp-btn secondary" data-action="batch-select-all"><span>选中全部节点</span><kbd>Ctrl/⌘ + A</kbd></button>
@@ -4928,6 +4994,8 @@ html[data-edge-flow="off"] .edge-flow{display:none}
         for (const key of ['font', 'size', 'color', 'align', 'bg']) {
           if (Object.prototype.hasOwnProperty.call(patch, key)) p[key] = patch[key];
         }
+        if (sid === state.rootId) delete p.bg;
+        if (!Object.keys(p).length) continue;
         updateNodeStyleObject(node, p);
       }
       if (before === serializeState()) { renderInspector(); return; }
@@ -5049,6 +5117,14 @@ html[data-edge-flow="off"] .edge-flow{display:none}
           custom.style.setProperty('--c', val);
           const on = !wrap.querySelector('.fmt-swatch.active');
           custom.classList.toggle('active', on);
+        }
+        const card = field.closest('.bg-card');
+        if (card) {
+          const nameEl = card.querySelector('[data-bg-name]');
+          const preset = NODE_BG_PRESETS.find((p) => p.hex === val);
+          if (nameEl) nameEl.textContent = preset ? preset.name : '自定义颜色';
+          const chip = card.querySelector('.bg-preview-chip');
+          if (chip) chip.style.setProperty('--preview', val);
         }
       }
       renderMap();
@@ -6776,7 +6852,73 @@ html[data-edge-flow="off"] .edge-flow{display:none}
       e.stopPropagation();
       createNewMap();
     });
+    // 我的导图：拖动排序（使用抓取手柄或整行拖动，工具按钮与重命名输入框不触发）
+    let mapDragId = null;
+    let mapDragBlocked = false;
+    let mapDragDropped = false;
+    let mapDragEndedAt = 0;
+    mapList.addEventListener('pointerdown', (e) => {
+      mapDragBlocked = !!(e.target.closest && e.target.closest('.map-item-tools button, .map-rename-input'));
+    });
+    mapList.addEventListener('dragstart', (e) => {
+      const item = e.target.closest ? e.target.closest('.map-item') : null;
+      if (!item || mapDragBlocked || item.classList.contains('is-renaming')) { e.preventDefault(); return; }
+      mapDragId = item.dataset.mapId;
+      mapDragDropped = false;
+      item.classList.add('is-dragging');
+      try {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', mapDragId);
+      } catch (err) {}
+    });
+    mapList.addEventListener('dragover', (e) => {
+      if (!mapDragId) return;
+      e.preventDefault();
+      try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+      const over = e.target.closest ? e.target.closest('.map-item') : null;
+      mapList.querySelectorAll('.map-item').forEach((el) => el.classList.remove('is-drop-before', 'is-drop-after'));
+      if (!over || over.dataset.mapId === mapDragId) return;
+      const rect = over.getBoundingClientRect();
+      const after = e.clientY > rect.top + rect.height / 2;
+      over.classList.add(after ? 'is-drop-after' : 'is-drop-before');
+    });
+    mapList.addEventListener('drop', (e) => {
+      if (!mapDragId) return;
+      e.preventDefault();
+      const dragEl = Array.from(mapList.querySelectorAll('.map-item')).find((el) => el.dataset.mapId === mapDragId);
+      const over = e.target.closest ? e.target.closest('.map-item') : null;
+      if (dragEl && over && over !== dragEl) {
+        const after = over.classList.contains('is-drop-after');
+        if (after) over.after(dragEl); else over.before(dragEl);
+      }
+      const order = Array.from(mapList.querySelectorAll('.map-item')).map((el) => el.dataset.mapId);
+      const nextMaps = [];
+      order.forEach((id) => {
+        const rec = maps.find((m) => m.id === id);
+        if (rec) nextMaps.push(rec);
+      });
+      maps.forEach((rec) => { if (!nextMaps.includes(rec)) nextMaps.push(rec); });
+      const changed = nextMaps.some((rec, i) => rec !== maps[i]);
+      if (changed) {
+        maps.length = 0;
+        maps.push(...nextMaps);
+        saveNow(false);
+      }
+      mapDragDropped = true;
+      mapDragId = null;
+      mapDragEndedAt = Date.now();
+      renderMapMenu();
+      if (changed) showToast('已调整导图顺序', { tone: 'success' });
+    });
+    mapList.addEventListener('dragend', (e) => {
+      const item = e.target.closest ? e.target.closest('.map-item') : null;
+      if (item) item.classList.remove('is-dragging');
+      mapList.querySelectorAll('.map-item').forEach((el) => el.classList.remove('is-drop-before', 'is-drop-after'));
+      mapDragId = null;
+      mapDragEndedAt = Date.now();
+    });
     mapList.addEventListener('click', (e) => {
+      if (Date.now() - mapDragEndedAt < 240) return;
       if (e.target.closest && e.target.closest('.map-rename-input')) return;
       const btn = e.target.closest ? e.target.closest('[data-map-action]') : null;
       if (!btn) return;
@@ -6986,6 +7128,8 @@ html[data-edge-flow="off"] .edge-flow{display:none}
       const key = (e.key || '').toLowerCase();
       if (presenting) {
         if (e.key === 'Escape') { e.preventDefault(); exitPresentation(); return; }
+        if (e.key === 'ArrowDown') { e.preventDefault(); stepPresentMap(1); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); stepPresentMap(-1); return; }
         if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomBy(1.14); return; }
         if (e.key === '-') { e.preventDefault(); zoomBy(1 / 1.14); return; }
         if (e.key === '0') { e.preventDefault(); fitView(true); return; }
