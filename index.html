@@ -2339,6 +2339,10 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', t.swatches[0]);
     renderThemeOptions();
+    if (!opts.silent && typeof state !== 'undefined' && state && state.nodes) {
+      renderMap();
+      renderInspector();
+    }
     if (!opts.silent && typeof showToast === 'function') showToast(`已切换到「${t.name}」主题`, { tone: 'success' });
     return t;
   }
@@ -2472,13 +2476,13 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     if (norm) return norm.map((x) => ({ ...x }));
     return text ? [{ t: text }] : [];
   }
-  function richTitleHTML(node) {
+  function richTitleHTML(node, surface) {
     const text = (node && node.text) || '';
     const rich = normalizeNodeRich(node && node.rich, text);
     if (!rich) return esc(text);
     return rich.map((seg) => {
       const css = [];
-      if (seg.color) css.push(`color:${seg.color}`);
+      if (seg.color) css.push(`color:${surface ? ensureReadableColor(seg.color, surface) : seg.color}`);
       if (seg.size) css.push(`font-size:${seg.size}px`, 'line-height:1.35');
       return css.length ? `<span class="rt" style="${css.join(';')}">${esc(seg.t)}</span>` : esc(seg.t);
     }).join('');
@@ -3332,6 +3336,52 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     }
     return { ink: '#f6f9ff', note: 'rgba(240,246,255,.74)', clearBg: 'rgba(255,255,255,.12)', clearBorder: 'rgba(255,255,255,.22)', border: 'rgba(255,255,255,.2)' };
   }
+  function hexLuminance(hex) {
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
+    if (!m) return 0.5;
+    const lin = [1, 2, 3].map((i) => {
+      const v = parseInt(m[i], 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  }
+  function contrastRatioHex(a, b) {
+    const la = hexLuminance(a), lb = hexLuminance(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  function mixHexColor(a, b, t) {
+    const pa = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(a);
+    const pb = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(b);
+    if (!pa || !pb) return a;
+    const out = [1, 2, 3].map((i) => Math.round(parseInt(pa[i], 16) * (1 - t) + parseInt(pb[i], 16) * t));
+    return '#' + out.map((v) => v.toString(16).padStart(2, '0')).join('');
+  }
+  function isDarkUiTheme() {
+    const th = document.documentElement.dataset.theme || '';
+    return th === 'cosmos' || th === 'noir';
+  }
+  // 计算节点文字实际所在底色：根节点恒为深色卡片，其馀按自定义背景 / 当前界面主题判断
+  function getTextSurfaceColor(node, type) {
+    const th = document.documentElement.dataset.theme || '';
+    if (type === 'root') return th === 'noir' ? '#211b12' : (isDarkUiTheme() ? '#101d45' : '#16233f');
+    const bg = node && node.style && typeof node.style.bg === 'string' && /^#[0-9a-f]{6}$/i.test(node.style.bg) ? node.style.bg : '';
+    if (bg) return bg;
+    if (isDarkUiTheme()) return th === 'noir' ? '#18181b' : '#121a30';
+    return type === 'leaf' ? '#ffffff' : '#f7f9ff';
+  }
+  // 用户设置过深/过浅的文字颜色时，按当前底色自动向可读方向过渡，兼顾原有色相与主题可读性
+  function ensureReadableColor(hex, surface) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex || '') || !/^#[0-9a-f]{6}$/i.test(surface || '')) return hex;
+    const darkSurface = hexLuminance(surface) < 0.32;
+    const minRatio = darkSurface ? 9 : 7;
+    if (contrastRatioHex(hex, surface) >= minRatio) return hex;
+    const target = darkSurface ? '#ffffff' : '#0b1f33';
+    for (let i = 1; i <= 20; i++) {
+      const c = mixHexColor(hex, target, i / 20);
+      if (contrastRatioHex(c, surface) >= minRatio) return c;
+    }
+    return target;
+  }
   function getPaletteForNode(id) {
     if (!id || id === state.rootId) return PALETTE.coral;
     return PALETTE[getBranchColor(id)] || PALETTE.teal;
@@ -3824,15 +3874,16 @@ html[data-edge-flow="off"] .edge-flow{display:none}
         css.push(`line-height:${pos.lineHeight}px`);
       }
     }
-    if (st.color) css.push(`color:${st.color}`);
+    const surface = getTextSurfaceColor(node, type);
+    if (st.color) css.push(`color:${ensureReadableColor(st.color, surface)}`);
     const stAttr = css.length ? ` style="${esc(css.join(';'))}"` : '';
     if (type === 'root') {
-      return `<div class="root-kicker"><i></i><span>Central Idea</span></div><div class="root-title"${stAttr}>${richTitleHTML(node) || '未命名导图'}</div>`;
+      return `<div class="root-kicker"><i></i><span>Central Idea</span></div><div class="root-title"${stAttr}>${richTitleHTML(node, surface) || '未命名导图'}</div>`;
     }
     if (type === 'branch') {
-      return `<div class="node-title"><i class="branch-dot"></i><span${stAttr}>${richTitleHTML(node) || '未命名分支'}</span></div>${node.note ? `<div class="node-note"><span class="node-note-text">${esc(node.note)}</span><button type="button" class="node-note-clear" data-note-clear="${esc(node.id)}" title="移除这段补充说明" aria-label="移除补充说明">×</button></div>` : ''}`;
+      return `<div class="node-title"><i class="branch-dot"></i><span${stAttr}>${richTitleHTML(node, surface) || '未命名分支'}</span></div>${node.note ? `<div class="node-note"><span class="node-note-text">${esc(node.note)}</span><button type="button" class="node-note-clear" data-note-clear="${esc(node.id)}" title="移除这段补充说明" aria-label="移除补充说明">×</button></div>` : ''}`;
     }
-    return `<div class="node-title"${stAttr}>${richTitleHTML(node) || '未命名节点'}</div>${node.note ? `<div class="node-note"><span class="node-note-text">${esc(node.note)}</span><button type="button" class="node-note-clear" data-note-clear="${esc(node.id)}" title="移除这段补充说明" aria-label="移除补充说明">×</button></div>` : ''}`;
+    return `<div class="node-title"${stAttr}>${richTitleHTML(node, surface) || '未命名节点'}</div>${node.note ? `<div class="node-note"><span class="node-note-text">${esc(node.note)}</span><button type="button" class="node-note-clear" data-note-clear="${esc(node.id)}" title="移除这段补充说明" aria-label="移除补充说明">×</button></div>` : ''}`;
   }
 
   function renderNodes() {
@@ -4932,7 +4983,10 @@ html[data-edge-flow="off"] .edge-flow{display:none}
       ta.style.fontSize = `${fm.size}px`;
       ta.style.lineHeight = `${fm.lh}px`;
     }
-    if (st.color) ta.style.color = st.color;
+    if (st.color) {
+      const editType = isRoot ? 'root' : (node.parentId === state.rootId ? 'branch' : 'leaf');
+      ta.style.color = ensureReadableColor(st.color, getTextSurfaceColor(node, editType));
+    }
     if (st.align === 'center' || st.align === 'right') ta.style.textAlign = st.align;
     let finished = false;
     const finish = (commit) => {
