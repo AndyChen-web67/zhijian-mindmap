@@ -289,6 +289,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .brand-mark svg{width:23px;height:23px}
 .brand-text{min-width:0}
 .brand-name{
+  display:flex;align-items:center;gap:8px;
   font-family:var(--serif);
   font-weight:900;
   font-size:20px;
@@ -296,6 +297,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   letter-spacing:.14em;
   color:var(--on-dark);
 }
+.version-pill{
+  flex:none;display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:999px;
+  font-family:var(--num);font-size:8.5px;font-weight:700;letter-spacing:.04em;line-height:1;
+  color:rgba(var(--on-dark-rgb),.82);background:rgba(var(--on-dark-rgb),.11);
+  border:1px solid rgba(var(--on-dark-rgb),.2);cursor:pointer;transition:background .16s,border-color .16s,transform .16s;
+}
+.version-pill:hover{background:rgba(var(--on-dark-rgb),.2);border-color:rgba(var(--on-dark-rgb),.36);transform:translateY(-1px)}
+.version-pill:focus-visible{outline:2px solid var(--accent-light);outline-offset:2px}
 .brand-en{
   margin-top:4px;
   font-family:var(--num);
@@ -794,6 +803,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .confirm-card p b{color:var(--ink);font-weight:600}
 .confirm-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
 .confirm-actions button{height:36px;padding:0 16px;border-radius:11px;font-size:12.5px;font-weight:600;transition:background .18s,transform .15s,box-shadow .18s}
+.version-card{width:min(430px,100%);max-height:min(600px,calc(100vh - 40px));padding:22px 20px 18px;display:flex;flex-direction:column}
+.version-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.version-kicker{font-family:var(--num);font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.version-title-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.version-title-row h3{margin:0;font-family:var(--serif);font-size:21px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+.version-current-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:10px;font-weight:700;color:var(--brand-deep);background:var(--brand-soft);border:1px solid rgba(var(--brand-rgb),.24)}
+.version-close{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:17px;line-height:1;color:var(--muted);background:var(--paper-deep);border:1px solid rgba(var(--ink-rgb),.08);transition:background .16s,color .16s}
+.version-close:hover{background:var(--card);color:var(--ink)}
+.version-sub{margin:7px 0 0;font-size:11.5px;line-height:1.65;color:var(--muted)}
+.version-list{margin-top:14px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding-right:2px}
+.version-item{padding:11px 12px;border-radius:13px;background:var(--paper-deep);border:1px solid rgba(var(--ink-rgb),.06)}
+.version-item.is-current{background:var(--brand-soft);border-color:rgba(var(--brand-rgb),.3)}
+.version-item-head{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.version-no{font-family:var(--num);font-size:12px;font-weight:800;color:var(--ink);letter-spacing:.02em}
+.version-date{margin-left:auto;font-size:10px;color:var(--muted);white-space:nowrap}
+.version-text{margin:0;font-size:11.5px;line-height:1.7;color:var(--ink-2)}
 .confirm-cancel{background:var(--paper-deep);color:#424a55}
 .confirm-cancel:hover{background:var(--paper-deep)}
 .confirm-danger{background:var(--danger);color:var(--card);box-shadow:0 8px 18px rgba(180,35,24,.22)}
@@ -1992,7 +2017,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
         </svg>
       </div>
       <div class="brand-text">
-        <div class="brand-name">枝间</div>
+        <div class="brand-name"><span>枝间</span><button type="button" class="version-pill" id="versionPill" title="查看版本记录" aria-label="查看版本记录">v1.27.0</button></div>
         <div class="brand-en">ZHIJIAN · MIND STUDIO</div>
       </div>
       <button type="button" class="panel-collapse-btn" id="captureCollapseBtn" title="收起速记面板" aria-label="收起速记面板" aria-controls="capturePanel">
@@ -2154,6 +2179,11 @@ html[data-edge-flow="off"] .edge-flow{display:none}
               <svg viewBox="0 0 18 18"><path d="M9 3v8M5.8 8l3.2 3.2L12.2 8"/><path d="M3.5 12.6v1.8h11v-1.8"/></svg>
               导入 JSON 备份（支持批量）
             </button>
+            <div class="menu-sep"></div>
+            <button type="button" data-export="version" role="menuitem">
+              <svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.3"/><path d="M9 8.2v4M9 5.7v.2"/></svg>
+              版本信息 · v1.27.0
+            </button>
             <button type="button" data-export="reset" class="danger" role="menuitem">
               <svg viewBox="0 0 18 18"><path d="M14.2 9a5.2 5.2 0 1 1-1.5-3.7"/><path d="M14.2 3.6v3.1h-3.1"/></svg>
               重置为示例导图
@@ -2271,6 +2301,21 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     <div class="map-menu-foot">点击任意导图即可切换；每个导图的节点、归档记录与导出内容相互独立，并分别保存在本机。</div>
   </div>
 
+  <!-- 版本信息弹窗 -->
+  <div class="confirm-modal" id="versionModal" role="dialog" aria-modal="true" aria-labelledby="versionTitle">
+    <div class="confirm-card version-card">
+      <div class="version-head">
+        <div>
+          <div class="version-kicker">ZHIJIAN · RELEASE NOTES</div>
+          <div class="version-title-row"><h3 id="versionTitle">v1.27.0</h3><span class="version-current-tag">当前版本</span></div>
+          <p class="version-sub">每次更新都会记录版本与主要变化，方便确认当前使用的是否为最新版。</p>
+        </div>
+        <button type="button" class="version-close" id="versionClose" aria-label="关闭版本信息">×</button>
+      </div>
+      <div class="version-list" id="versionList"></div>
+    </div>
+  </div>
+
   <!-- 删除导图确认弹窗 -->
   <div class="confirm-modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
     <div class="confirm-card">
@@ -2292,6 +2337,16 @@ html[data-edge-flow="off"] .edge-flow{display:none}
   /* =========================================================
      0. 常量与工具
      ========================================================= */
+  const APP_VERSION = '1.27.0';
+  const VERSION_HISTORY = [
+    { version: '1.27.0', date: '2026-12-26', notes: '界面新增版本号徽标与「版本记录」弹窗；导出菜单新增版本信息入口；每次更新同步记录版本。' },
+    { version: '1.26.0', date: '2026-12-26', notes: '修复切换深浅主题后节点文字看不清：按界面主题与节点实际背景自动校正文字对比度，支持根节点、分支、子节点及局部富文本。' },
+    { version: '1.25.0', date: '2026-12-26', notes: '新增「复制只读分享链接（免登录阅读）」：好友免登录查看导图，并可保存为自己的可编辑副本。' },
+    { version: '1.24.0', date: '2026-12-25', notes: '移除子节点卡片左右两侧的竖向色条，卡片视觉更干净。' },
+    { version: '1.23.0', date: '2026-12-25', notes: '演示模式支持 ↑ / ↓ 切换导图；「我的导图」支持拖动排序；多选节点支持批量调整背景色。' },
+    { version: '1.22.0', date: '2026-12-25', notes: '自定义浅色背景自动切换深色文字；分支和子节点卡片升级为悬浮质感。' },
+    { version: '1.21.0', date: '2026-12-24', notes: '增强连接线流动光带；新增「星穹科技」「瓷白香槟」「曜石黑金」三套主题，界面主题共 9 套。' }
+  ];
   const STORE_KEY = 'zhijian_mindmap_v2';
   const LEGACY_KEY = 'zhijian_mindmap_v1';
   const MAX_ITEMS = 20;
@@ -2345,6 +2400,23 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     }
     if (!opts.silent && typeof showToast === 'function') showToast(`已切换到「${t.name}」主题`, { tone: 'success' });
     return t;
+  }
+  function renderVersionHistory() {
+    if (!versionList) return;
+    versionList.innerHTML = VERSION_HISTORY.map((item) => `<div class="version-item ${item.version === APP_VERSION ? 'is-current' : ''}">
+      <div class="version-item-head"><span class="version-no">v${esc(item.version)}</span>${item.version === APP_VERSION ? '<span class="version-current-tag">最新</span>' : ''}<span class="version-date">${esc(item.date)}</span></div>
+      <p class="version-text">${esc(item.notes)}</p>
+    </div>`).join('');
+  }
+  function openVersionModal() {
+    closeExportMenu();
+    renderVersionHistory();
+    const title = $('#versionTitle');
+    if (title) title.textContent = `v${APP_VERSION}`;
+    if (versionModal) versionModal.classList.add('show');
+  }
+  function closeVersionModal() {
+    if (versionModal) versionModal.classList.remove('show');
   }
   const EDGE_FLOW_OPTIONS = [
     { id: 'off', name: '关闭' },
@@ -2643,6 +2715,10 @@ html[data-edge-flow="off"] .edge-flow{display:none}
   const exportMenuWrap = $('#exportMenuWrap');
   const exportBtn = $('#exportBtn');
   const exportMenu = $('#exportMenu');
+  const versionPill = $('#versionPill');
+  const versionModal = $('#versionModal');
+  const versionList = $('#versionList');
+  const versionClose = $('#versionClose');
   const stage = $('#stage');
   const canvasPane = $('#canvasPane');
   const canvas = $('#canvas');
@@ -7366,6 +7442,7 @@ html[data-edge-flow="off"] .edge-flow{display:none}
       else if (act === 'share') copyShareLink();
       else if (act === 'bundle') exportAllJSON();
       else if (act === 'import') importFile.click();
+      else if (act === 'version') openVersionModal();
       else if (act === 'reset') resetToSample();
     });
     const readTextFile = (file) => new Promise((resolve, reject) => {
@@ -7595,6 +7672,12 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     }
   }
 
+  // 版本信息弹窗交互
+  if (versionPill) versionPill.addEventListener('click', (e) => { e.stopPropagation(); openVersionModal(); });
+  if (versionClose) versionClose.addEventListener('click', closeVersionModal);
+  if (versionModal) versionModal.addEventListener('click', (e) => { if (e.target === versionModal) closeVersionModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && versionModal && versionModal.classList.contains('show')) closeVersionModal(); });
+
   // 调试与自动化测试钩子（不影响正常使用）
   window.__ZHIJIAN__ = {
     getState: () => state,
@@ -7605,6 +7688,8 @@ html[data-edge-flow="off"] .edge-flow{display:none}
     archiveItem,
     applyTheme,
     getTheme: getThemeId,
+    getVersion: () => APP_VERSION,
+    getVersionHistory: () => VERSION_HISTORY.map((x) => ({ ...x })),
     snapshot: serializeState,
     getShareLink: buildShareLink,
     loadSharedFromLocation,
